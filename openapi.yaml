@@ -1,0 +1,220 @@
+openapi: 3.0.3
+info:
+  title: MaxMage Agentic Commerce (Magento 2) - ACP Adapter
+  version: 0.1.0-dev
+  description: >
+    Magento 2 adapter that exposes Agentic Checkout endpoints with exact paths
+    and spec-compliant headers. Status: In Development.
+
+servers:
+  - url: https://your.domain
+
+paths:
+  /checkout_sessions:
+    post:
+      summary: Create a checkout session
+      operationId: createCheckoutSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      product_id: { type: string }
+                      quantity:   { type: number }
+                currency: { type: string }
+                customer:
+                  type: object
+                  properties:
+                    email: { type: string, format: email }
+                shipping_address:
+                  $ref: '#/components/schemas/Address'
+      responses:
+        '201':
+          description: Created
+          headers:
+            Idempotency-Key: { schema: { type: string } }
+            Request-Id:      { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSession'
+  /checkout_sessions/{id}:
+    get:
+      summary: Get session
+      operationId: getCheckoutSession
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          headers:
+            Idempotency-Key: { schema: { type: string } }
+            Request-Id:      { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSession'
+    post:
+      summary: Update session (patch)
+      operationId: updateCheckoutSession
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fulfillment_option_id: { type: string }
+      responses:
+        '200':
+          description: OK
+          headers:
+            Idempotency-Key: { schema: { type: string } }
+            Request-Id:      { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSession'
+  /checkout_sessions/{id}/complete:
+    post:
+      summary: Complete session (place order)
+      operationId: completeCheckoutSession
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payment_data:
+                  type: object
+      responses:
+        '200':
+          description: OK
+          headers:
+            Idempotency-Key: { schema: { type: string } }
+            Request-Id:      { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSession'
+        '409':
+          description: Not ready for payment
+  /checkout_sessions/{id}/cancel:
+    post:
+      summary: Cancel session
+      operationId: cancelCheckoutSession
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          headers:
+            Idempotency-Key: { schema: { type: string } }
+            Request-Id:      { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSession'
+        '405':
+          description: Method Not Allowed
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  schemas:
+    Address:
+      type: object
+      properties:
+        line1:        { type: string }
+        city:         { type: string }
+        country:      { type: string }
+        postal_code:  { type: string }
+
+    LineItem:
+      type: object
+      properties:
+        product_id: { type: string }
+        quantity:   { type: number }
+        amount:     { type: number }
+        title:      { type: string }
+
+    FulfillmentOption:
+      type: object
+      properties:
+        id:          { type: string }
+        title:       { type: string }
+        amount:      { type: number }
+        currency:    { type: string }
+        is_selected: { type: boolean }
+
+    TotalRow:
+      type: object
+      properties:
+        type:   { type: string, enum: ["items_base_amount","subtotal","tax","fulfillment","discount","total","surcharge"] }
+        amount: { type: number }
+
+    CheckoutSession:
+      type: object
+      properties:
+        id:        { type: string }
+        status:    { type: string, enum: ["created","not_ready_for_payment","ready_for_payment","completed","canceled"] }
+        currency:  { type: string }
+        line_items:
+          type: array
+          items: { $ref: "#/components/schemas/LineItem" }
+        fulfillment_options:
+          type: array
+          items: { $ref: "#/components/schemas/FulfillmentOption" }
+        totals:
+          type: array
+          items: { $ref: "#/components/schemas/TotalRow" }
+        messages:
+          type: array
+          items:
+            type: object
+            properties:
+              type: { type: string, enum: ["info","warning","error"] }
+              text: { type: string }
+        links:
+          type: array
+          items:
+            type: object
+            properties:
+              rel:  { type: string }
+              href: { type: string, format: uri }
+        order:
+          type: object
+          nullable: true
+          properties:
+            id:         { type: string }
+            reference:  { type: string }
+            created_at: { type: string, format: date-time }
+security:
+  - bearerAuth: []

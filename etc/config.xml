@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <agentic>
+            <security>
+                <shared_secret>test</shared_secret>
+                <api_version>2025-09-12</api_version>
+                <timestamp_skew_seconds>300</timestamp_skew_seconds>
+            </security>
+        </agentic>
+    </default>
+</config>

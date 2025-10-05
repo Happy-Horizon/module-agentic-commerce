@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="mm_agentic_idempotency" resource="default" engine="innodb" comment="Agentic Idempotency">
+        <column name="entity_id" xsi:type="int" identity="true" unsigned="true" nullable="false" comment="ID"/>
+    <column name="idempotency_key" xsi:type="varchar" length="128" nullable="false" comment="Idempotency Key"/>
+    <column name="method" xsi:type="varchar" length="8" nullable="false" comment="HTTP Method"/>
+    <column name="path" xsi:type="varchar" length="255" nullable="false" comment="Request Path"/>
+    <column name="body_hash" xsi:type="varchar" length="64" nullable="false" comment="SHA256 of body"/>
+        <column name="status_code" xsi:type="int" nullable="false" comment="HTTP status"/>
+        <column name="response_json" xsi:type="text" nullable="false" comment="Response JSON"/>
+        <column name="created_at" xsi:type="timestamp" on_update="false" default="CURRENT_TIMESTAMP" nullable="false"/>
+
+    <!-- Make AUTO_INCREMENT column the PRIMARY KEY -->
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+      <column name="entity_id"/>
+        </constraint>
+
+    <!-- Enforce one response per Idempotency-Key -->
+    <constraint xsi:type="unique" referenceId="MM_AGENTIC_IDEM_KEY_UK">
+      <column name="idempotency_key"/>
+    </constraint>
+
+    <index referenceId="MM_AGENTIC_IDEM_LOOKUP" indexType="btree">
+            <column name="method"/>
+            <column name="path"/>
+            <column name="body_hash"/>
+        </index>
+    </table>
+</schema>
