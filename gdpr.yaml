@@ -1,0 +1,3 @@
+tables:
+    mm_agentic_idempotency:
+        truncate: true

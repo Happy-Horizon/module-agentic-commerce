@@ -105,6 +105,24 @@ DB Tables
 - i18n for totals/messages (via Accept-Language)
 - Tests & CI
 
+## GDPR anonymization (smile/gdpr-dump)
+
+This module includes a [Smile GDPR Dump](https://github.com/Smile-SA/gdpr-dump) 5.x configuration fragment at `gdpr.yaml` for database anonymization. Compose it in your project-level config (set `version` and `database` there):
+
+```yaml
+extends:
+    - 'magento2'
+    - 'vendor/maxmage/module-agentic-commerce/gdpr.yaml'
+
+version: '2.4.7'
+
+database:
+    host: '%env(DB_HOST)%'
+    user: '%env(DB_USER)%'
+    password: '%env(DB_PASSWORD)%'
+    name: '%env(DB_NAME)%'
+```
+
 ## License
 
 - PolyForm Noncommercial 1.0.0 — noncommercial use permitted.
